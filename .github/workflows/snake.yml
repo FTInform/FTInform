@@ -1,8 +1,8 @@
-name: Animación de contribuciones
+name: Actividad del perfil
 
 on:
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,6 +22,18 @@ jobs:
           outputs: |
             dist/snake-dark.svg?palette=github-dark&color_snake=#FF5F3A&color_dots=#16161C,#4A2E0C,#8A5410,#D98A0F,#FFC857
             dist/snake-light.svg?color_snake=#C2410C&color_dots=#EBEDF0,#FDE7C2,#F9C46B,#F59E0B,#C2410C
+
+      - name: Traer el script del panel
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Dibujar el panel de actividad anual en ASCII
+        run: |
+          python3 repo/.github/scripts/actividad.py "$GITHUB_REPOSITORY_OWNER" panel/actividad.svg
+          sudo mv panel/actividad.svg dist/actividad.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publicar en la rama output
         uses: crazy-max/ghaction-github-pages@v4
