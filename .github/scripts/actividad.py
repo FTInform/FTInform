@@ -1,6 +1,7 @@
 """Dibuja la actividad anual de GitHub en ASCII, dentro de un SVG.
 
-Uso: GITHUB_TOKEN=... python actividad.py <usuario> <salida.svg>
+Uso: GITHUB_TOKEN=... python actividad.py <usuario> <salida.svg> [salida.json]
+El JSON lo lee el portfolio (ftinform.vercel.app) para mostrar las mismas cifras.
 Solo usa la biblioteca estandar.
 """
 import datetime as dt
@@ -156,8 +157,24 @@ def dibujar(login, cal):
     )
 
 
+def resumir(cal):
+    dias = [d for s in cal["weeks"] for d in s["contributionDays"]]
+    return {
+        "total": cal["totalContributions"],
+        "diasActivos": sum(1 for d in dias if d["contributionCount"]),
+        "desde": dias[0]["date"],
+        "hasta": dias[-1]["date"],
+        "porDia": [d["contributionCount"] for d in dias],
+        "actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
 if __name__ == "__main__":
     usuario, salida = sys.argv[1:3]
+    calendario = pedir(usuario)
     os.makedirs(os.path.dirname(salida) or ".", exist_ok=True)
     with open(salida, "w", encoding="utf-8") as archivo:
-        archivo.write(dibujar(usuario, pedir(usuario)))
+        archivo.write(dibujar(usuario, calendario))
+    if len(sys.argv) > 3:
+        with open(sys.argv[3], "w", encoding="utf-8") as archivo:
+            json.dump(resumir(calendario), archivo, separators=(",", ":"))

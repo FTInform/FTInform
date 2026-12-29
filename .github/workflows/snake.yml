@@ -28,10 +28,10 @@ jobs:
         with:
           path: repo
 
-      - name: Dibujar el panel de actividad anual en ASCII
+      - name: Dibujar el panel de actividad anual en ASCII y guardar los datos
         run: |
-          python3 repo/.github/scripts/actividad.py "$GITHUB_REPOSITORY_OWNER" panel/actividad.svg
-          sudo mv panel/actividad.svg dist/actividad.svg
+          python3 repo/.github/scripts/actividad.py "$GITHUB_REPOSITORY_OWNER" panel/actividad.svg panel/actividad.json
+          sudo mv panel/actividad.svg panel/actividad.json dist/
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
